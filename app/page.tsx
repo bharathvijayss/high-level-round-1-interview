@@ -1,65 +1,105 @@
+import { MOCK_DATA } from "@/lib/mock_data";
 import Image from "next/image";
+import { FaRegCommentDots, FaRegThumbsUp, FaShare } from "react-icons/fa";
+
+const createdAtFormatter = new Intl.DateTimeFormat("en-US", {
+  month: "short",
+  day: "numeric",
+  year: "numeric",
+});
+
+function formatCreatedAt(createdAt: string) {
+  const date = new Date(createdAt);
+  if (Number.isNaN(date.getTime())) return createdAt;
+
+  return createdAtFormatter.format(date);
+}
 
 export default function Home() {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+    <div className="mx-auto max-w-2xl space-y-4">
+      {MOCK_DATA.map((post, index) => {
+        return (
+          <article
+            key={post.id}
+            className="overflow-hidden rounded-xl bg-white shadow-sm ring-1 ring-black/5"
           >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
+            <div className="p-4">
+              <div className="flex items-start gap-3">
+                <Image
+                  src={post.author_avatar}
+                  alt={post.author_name}
+                  width={48}
+                  height={48}
+                  className="h-12 w-12 flex-none rounded-full object-cover ring-1 ring-black/10"
+                  sizes="48px"
+                  priority={index === 0}
+                />
+
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center justify-between gap-3">
+                    <h2 className="truncate text-sm font-semibold text-gray-900">
+                      {post.author_name}
+                    </h2>
+                    <time
+                      className="flex-none text-xs text-gray-500"
+                      dateTime={post.createdAt}
+                      title={post.createdAt}
+                    >
+                      {formatCreatedAt(post.createdAt)}
+                    </time>
+                  </div>
+
+                  <p className="mt-2 text-sm leading-relaxed text-gray-800">
+                    {post.post_content}
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div className="bg-gray-100">
+              <Image
+                src={post.post_thumbnail}
+                alt="Post thumbnail"
+                width={1200}
+                height={630}
+                className="h-auto w-full object-cover"
+                sizes="(max-width: 768px) 100vw, 672px"
+              />
+            </div>
+
+            <div className="flex items-center justify-between gap-3 border-t border-gray-100 px-4 py-3">
+              <div className="text-sm text-gray-600">
+                {post.comment_count.toLocaleString()} comments
+              </div>
+
+              <div className="flex items-center gap-1">
+                <button
+                  type="button"
+                  className="inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-100"
+                >
+                  <FaRegThumbsUp className="h-4 w-4" />
+                  Like
+                </button>
+                <button
+                  type="button"
+                  className="inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-100"
+                >
+                  <FaRegCommentDots className="h-4 w-4" />
+                  Comment
+                </button>
+                <button
+                  type="button"
+                  className="inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-100"
+                >
+                  <FaShare className="h-4 w-4" />
+                  Share
+                </button>
+              </div>
+            </div>
+          </article>
+        );
+      })}
     </div>
   );
 }
